@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Billkul: try to overcharge this shop</title>
+<meta name="description" content="Be the supplier. Change the bill and see if Billkul catches it. Every result comes from the project's real decision code.">
+<meta property="og:title" content="You're the supplier. Try to overcharge this shop.">
+<meta property="og:description" content="Billkul checks a supplier's bill against a Hinglish voice note and a handwritten delivery slip.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Devanagari:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Same identity as the Billkul approval screen (web/DESIGN.md): ruled account-book paper, red only for money held back. */
+:root{
+  --paper:#f7f2e4; --paper-2:#eee6d0; --sheet:#fffdf6; --ink:#1d2433; --ink-2:#4a5060; --rule:#c9d3e2; --rule-strong:#9fb0c9;
+  --margin:#c8473b; --red:#9e2a1d; --red-bg:#f8e4dc; --blue:#1f4e8c; --blue-bg:#e3ebf5; --amber:#7a4f00; --amber-bg:#f5e6bf;
+  --font:"IBM Plex Sans","Segoe UI",system-ui,sans-serif; --hi:"IBM Plex Sans Devanagari","Nirmala UI","Noto Sans Devanagari",sans-serif;
+}
+*{box-sizing:border-box}
+html{background:var(--paper-2);scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:16px/1.5 var(--font);font-variant-numeric:tabular-nums;
+  background:repeating-linear-gradient(var(--paper) 0 31px,#e6dfca 31px 32px)}
+:lang(hi){font-family:var(--hi)}
+a{color:var(--blue);text-underline-offset:3px}
+button,input[type=range],summary{cursor:pointer}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{text-wrap:balance}
+.wrap{max-width:1280px;margin:0 auto;padding:0 24px}
+.red{color:var(--red)} .blue{color:var(--blue)} .soft{color:var(--ink-2)}
+
+/* top */
+.top{background:var(--paper);border-bottom:1px solid var(--rule-strong)}
+.top .wrap{display:flex;gap:8px 24px;align-items:baseline;flex-wrap:wrap;padding-block:14px}
+.brand{font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}
+.top nav{margin-left:auto;display:flex;gap:20px;flex-wrap:wrap}
+
+/* opening */
+.open{border-left:4px double var(--margin);margin:44px 0 30px;padding-left:26px}
+.open h1{font-size:clamp(34px,5.4vw,64px);line-height:1.04;letter-spacing:-.025em;font-weight:700;max-width:17ch}
+.open p{font-size:clamp(17px,1.6vw,20px);max-width:62ch;margin-top:16px;color:var(--ink-2)}
+
+/* bills to pick */
+.bills{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid var(--rule-strong);background:var(--paper-2);margin-bottom:22px}
+.bills button{border:0;border-left:1px solid var(--rule-strong);background:none;text-align:left;padding:12px 14px;min-height:74px;display:block}
+.bills button:first-child{border-left:0}
+.bills button:hover{background:var(--paper)}
+.bills button[aria-selected=true]{background:var(--sheet);box-shadow:inset 0 4px 0 var(--margin)}
+.bills b{display:block;font-weight:600}
+.bills span{font-size:14px;color:var(--ink-2);line-height:1.35;display:block}
+
+/* the three papers and the call */
+.desk{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr) minmax(0,1.05fr);gap:20px;align-items:start}
+.sheet{background:var(--sheet);border:1px solid var(--rule-strong);padding:20px 22px 22px}
+.sheet h2{font-size:15px;font-weight:600;color:var(--ink-2);margin-bottom:12px}
+.sheet h3{font-size:15px;font-weight:600;margin:20px 0 8px;padding-top:16px;border-top:1px solid var(--rule)}
+
+.play{display:flex;gap:14px;align-items:center;width:100%;border:1px solid var(--rule-strong);background:var(--blue-bg);padding:10px 14px;min-height:60px;text-align:left;border-radius:3px}
+.play:hover{border-color:var(--blue)}
+.play i{flex:none;width:38px;height:38px;border-radius:50%;background:var(--blue);display:grid;place-items:center}
+.play i::before{content:"";border-left:13px solid #fff;border-block:8px solid transparent;margin-left:4px}
+.play.on i::before{border:0;width:12px;height:14px;margin:0;border-inline:4px solid #fff}
+.play small{display:block;color:var(--ink-2);font-size:14px}
+.bar{height:3px;background:var(--rule);margin-top:6px}.bar b{display:block;height:100%;width:0;background:var(--blue)}
+.said{font-size:17px;line-height:1.5;margin-top:14px}
+mark{background:var(--amber-bg);color:inherit;padding:1px 2px}
+.chat{white-space:pre-line;font-size:15px;background:var(--blue-bg);padding:12px 14px;border-radius:3px;max-height:190px;overflow:auto}
+.read{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;margin-top:12px;font-size:15px}
+.read dt{color:var(--ink-2)} .read dd{margin:0;font-weight:500}
+.photo{display:block;width:100%;padding:0;border:1px solid var(--rule-strong);background:#222;height:150px;overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* the bill you edit */
+.bill{position:relative}
+.bhead{display:flex;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:2px solid var(--ink);font-size:14px}
+.bhead b{font-size:18px;display:block}
+.bhead div:last-child{text-align:right}
+.item{font-weight:600;margin:16px 0 4px}
+.ctl{display:grid;grid-template-columns:104px 1fr;gap:6px 14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--rule)}
+.ctl label,.ctl .lab{font-size:15px}
+.ctl .was{font-size:13px;color:var(--ink-2);display:block}
+.step{display:flex;align-items:center;gap:8px}
+.step button{width:44px;height:44px;border:1px solid var(--rule-strong);background:var(--paper);font-size:22px;line-height:1;border-radius:3px}
+.step button:hover{border-color:var(--ink)} .step button:disabled{opacity:.35;cursor:default}
+.val{min-width:86px;text-align:center;font-size:24px;font-weight:600}
+.val.ed{color:var(--red)}
+input[type=range]{grid-column:2;width:100%;accent-color:var(--margin);height:28px;margin:0}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:44px;min-width:58px;padding:0 10px;border:1px solid var(--rule-strong);background:var(--paper);border-radius:3px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.sum{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
+.sum td{padding:4px 0}.sum td:last-child{text-align:right}
+.sum tr:last-child td{border-top:2px solid var(--ink);font-weight:700;font-size:19px;padding-top:8px}
+.luck{display:flex;gap:10px;margin-top:16px}
+.btn{min-height:46px;padding:0 16px;border:1px solid var(--rule-strong);background:var(--paper);border-radius:3px}
+.btn:hover{border-color:var(--ink)}
+.btn.go{background:var(--margin);border-color:var(--margin);color:#fff;font-weight:600;flex:1}
+.btn.go:hover{background:var(--red)}
+
+/* Billkul's call */
+.call{border-left:4px double var(--margin);padding-left:24px;min-height:430px}
+.stamp{display:inline-block;border:3px solid currentColor;padding:8px 18px 6px;font-weight:700;font-size:30px;letter-spacing:.1em;border-radius:4px;transform:rotate(-3deg);line-height:1.05;margin:4px 0 18px}
+.stamp.pay{color:var(--blue)} .stamp.hold{color:var(--red)} .stamp.ask{color:var(--amber)}
+.hit{animation:hit .28s cubic-bezier(.2,1.2,.4,1)}
+@keyframes hit{from{transform:rotate(-9deg) scale(1.5);opacity:.2}to{transform:rotate(-3deg) scale(1)}}
+.money{display:grid;grid-template-columns:1fr 1fr;border-block:1px solid var(--rule-strong);margin-bottom:16px}
+.money div{padding:12px 0}.money div+div{border-left:1px solid var(--rule-strong);padding-left:18px}
+.money span{display:block;font-size:14px;color:var(--ink-2)}
+.money b{font-size:clamp(22px,2.2vw,30px);line-height:1.2;font-weight:700}
+.verdict{font-size:19px;line-height:1.4;font-weight:500}
+.why{list-style:none;margin:16px 0 0;padding:0}
+.why li{display:grid;grid-template-columns:24px 1fr auto;gap:8px;padding:8px 0;border-top:1px solid var(--rule);font-size:15px}
+.why .x{color:var(--red);font-weight:700}.why .ok{color:var(--blue);font-weight:700}
+.q{background:var(--amber-bg);border:1px solid var(--amber);padding:14px 16px;border-radius:3px;margin-top:4px}
+.q small{font-weight:600;color:var(--amber);font-size:14px}
+.q p{margin:4px 0 12px}
+.q .opts{display:flex;flex-wrap:wrap;gap:8px}
+.q .opts button{min-height:46px;padding:0 18px;border:1px solid var(--amber);background:var(--sheet);border-radius:3px;font-weight:600}
+.q .opts button:hover{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.ans{font-size:14px;color:var(--ink-2);margin-top:12px}
+.ans button{border:0;background:none;text-decoration:underline;padding:4px;color:var(--blue)}
+details{margin-top:14px;border-top:1px solid var(--rule)}
+summary{padding:12px 0 8px;font-weight:600;font-size:15px}
+.msg{background:var(--blue-bg);padding:12px 14px;border-radius:3px;font-size:15px}
+.msg+.msg{margin-top:8px}
+.note{font-size:14px;color:var(--ink-2);margin-top:8px}
+
+/* running tally */
+.tally{display:grid;grid-template-columns:repeat(3,auto) 1fr;gap:6px 44px;align-items:center;margin:20px 0 0;padding:16px 22px;background:var(--ink);color:var(--paper)}
+.tally b{font-size:28px;display:block;line-height:1.15}
+.tally span{font-size:14px;color:#cfd3dc}
+.tally p{font-size:15px;color:#cfd3dc;justify-self:end;max-width:38ch}
+
+/* below the desk */
+section.more{margin:64px 0}
+.more>h2{font-size:clamp(24px,2.8vw,34px);letter-spacing:-.015em;line-height:1.15;margin-bottom:8px}
+.more>p{max-width:68ch;color:var(--ink-2)}
+.scroll{overflow-x:auto;margin-top:20px;background:var(--sheet);border:1px solid var(--rule-strong)}
+table.t{border-collapse:collapse;width:100%;min-width:640px;font-size:15px}
+.t th{text-align:left;font-size:14px;color:var(--ink-2);font-weight:600;padding:10px 14px;border-bottom:2px solid var(--rule-strong)}
+.t td{padding:9px 14px;border-bottom:1px solid var(--rule);vertical-align:middle}
+.t tr:last-child td{border-bottom:0}
+.t .n{text-align:right;white-space:nowrap}
+.t code{font-size:14px}
+.lane{height:10px;background:var(--rule);min-width:120px}.lane b{display:block;height:100%;background:var(--blue);min-width:3px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:22px}
+.two .sheet ul{margin:0;padding-left:18px}.two li{margin:6px 0}
+footer{border-top:1px solid var(--rule-strong);background:var(--paper);padding:26px 0 40px;font-size:15px;color:var(--ink-2)}
+dialog{border:0;padding:0;max-width:min(92vw,900px);background:#111}
+dialog img{display:block;max-width:100%;max-height:88vh}
+dialog::backdrop{background:rgba(20,24,34,.75)}
+.mini{display:none}
+
+@media (max-width:1060px){
+  .desk{grid-template-columns:1fr 1fr}.papers{order:3;grid-column:1/-1}
+}
+@media (max-width:720px){
+  .wrap{padding:0 16px}
+  .open{margin:26px 0 22px;padding-left:16px}
+  .bills{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}
+  .bills button{flex:0 0 158px;scroll-snap-align:start}
+  .desk,.two{grid-template-columns:1fr}
+  .papers{order:0}
+  .sheet{padding:16px}
+  .call{padding-left:18px;min-height:0}
+  .tally{grid-template-columns:repeat(3,1fr);gap:6px 14px;padding:14px 16px}.tally p{grid-column:1/-1;justify-self:start}
+  .tally b{font-size:22px}
+  .top nav{margin-left:0}
+  .mini{display:flex;position:fixed;inset:auto 0 0 0;background:var(--ink);color:var(--paper);padding:10px 16px calc(10px + env(safe-area-inset-bottom));justify-content:space-between;align-items:center;gap:12px;z-index:5;text-decoration:none}
+  .mini b{font-size:19px}.mini span{font-size:14px;color:#cfd3dc}
+  body{padding-bottom:64px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#">Billkul</a><span class="soft">Check before you pay.</span>
+  <nav><a href="https://youtu.be/2rp_FxOy6J0">Watch the 3-minute video</a><a href="https://github.com/Jrkrish/billkul">Code on GitHub</a></nav>
+</div></header>
+
+<div class="wrap">
+  <div class="open">
+    <h1>You're the supplier. Try to overcharge this shop.</h1>
+    <p>The shop agreed the deal with you on WhatsApp, by voice note or chat. There is no purchase order. Now change the bill you send, and see if Billkul lets it through.</p>
+  </div>
+
+  <div class="bills" role="tablist" aria-label="Choose a deal" id="bills"></div>
+
+  <div class="desk" id="desk">
+    <div class="sheet papers">
+      <h2>What you agreed</h2>
+      <div id="deal"></div>
+      <h3>What you delivered</h3>
+      <button class="photo" id="photo" aria-label="Enlarge the delivery slip"><img id="challan" alt="" width="400" height="150"></button>
+      <dl class="read" id="received"></dl>
+    </div>
+
+    <div class="sheet bill">
+      <h2>The bill you send</h2>
+      <div class="bhead" id="bhead"></div>
+      <p class="item" id="item"></p>
+      <div class="ctl">
+        <label for="rate">Rate<span class="was" id="rwas"></span></label>
+        <div class="step"><button data-k="rate" data-d="-1" aria-label="Lower the rate">−</button><output class="val" id="rval" for="rate"></output><button data-k="rate" data-d="1" aria-label="Raise the rate">+</button></div>
+        <input type="range" id="rate">
+      </div>
+      <div class="ctl">
+        <span class="lab">Quantity<span class="was" id="qwas"></span></span>
+        <div class="step"><button data-k="qty" data-d="-1" aria-label="Bill one less">−</button><output class="val" id="qval"></output><button data-k="qty" data-d="1" aria-label="Bill one more">+</button></div>
+      </div>
+      <div class="ctl">
+        <span class="lab" id="frlab">Freight</span>
+        <div class="seg" id="freight" role="group" aria-labelledby="frlab"></div>
+      </div>
+      <table class="sum"><tbody id="sum"></tbody></table>
+      <div class="luck"><button class="btn go" id="luck">Try a random overcharge</button><button class="btn" id="undo">Reset</button></div>
+    </div>
+
+    <div class="sheet call" id="call" aria-live="polite">
+      <h2>Billkul's call</h2>
+      <div id="verdict"></div>
+    </div>
+  </div>
+
+  <div class="tally" aria-live="polite">
+    <div><b id="t1">0</b><span>overcharging bills tried</span></div>
+    <div><b id="t2">₹0</b><span>held back</span></div>
+    <div><b id="t3">₹0</b><span>got past Billkul</span></div>
+    <p id="proof"></p>
+  </div>
+
+  <section class="more">
+    <h2 id="readh">How the models read these papers</h2>
+    <p>Models on Superlinked SIE did the reading. These are the recorded calls for the original bill, with their real times. Plain Python does the rest.</p>
+    <div class="scroll"><table class="t"><thead><tr><th>Step</th><th>Model</th><th>Time</th><th class="n">Took</th><th class="n">Credits</th></tr></thead><tbody id="trace"></tbody></table></div>
+    <h3 style="margin-top:26px">Which catalogue item did you mean?</h3>
+    <div class="scroll"><table class="t"><thead><tr><th>Words on the paper</th><th>Best match</th><th class="n">Reranker</th><th>Next best</th><th class="n">Reranker</th></tr></thead><tbody id="match"></tbody></table></div>
+  </section>
+
+  <section class="more">
+    <h2>What is real on this page</h2>
+    <div class="two">
+      <div class="sheet"><h2>Computed by Billkul's own code</h2><ul id="real"></ul></div>
+      <div class="sheet"><h2>Recorded or simplified</h2><ul>
+        <li>The models read the original papers once. Your edits change the typed bill, not the PDF, so nothing is read again.</li>
+        <li>The deals are synthetic. The voice notes are real recordings by one speaker, and the salt delivery slip is real handwriting.</li>
+        <li>The Hindi message is the recorded one. For your own edits you see the English draft, which the live app translates and checks before sending.</li>
+        <li>This tests the rules, not the reading. Spoken prices are still the weakest part: <a href="https://github.com/Jrkrish/billkul#honest-limits">honest limits</a>.</li>
+      </ul></div>
+    </div>
+  </section>
+</div>
+
+<footer><div class="wrap">Billkul by Jayakrishnan B. Built on Superlinked SIE for Infer-a-thon 2026, Track 1. <a href="https://github.com/Jrkrish/billkul">Code, test sets and results</a>. <a href="https://medium.com/p/227e3ce4041b">Write-up</a>. Nothing you do here leaves your browser.</div></footer>
+
+<a class="mini" href="#call"><span id="m1"></span><b id="m2"></b></a>
+<dialog id="dlg"><img id="dimg" alt=""></dialog>
+<audio id="aud" preload="none"></audio>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const rs = (n, d) => "₹" + Number(n).toLocaleString("en-IN", {minimumFractionDigits: d ?? (Math.round(n*100) % 100 ? 2 : 0), maximumFractionDigits: 2});
+const LABEL = {case01: ["Maggi", "Voice note. Two boxes went missing."], case02: ["Parle-G", "Voice note. The price was haggled down."],
+  case03h: ["Tata salt", "“Same rate as last time.”"], case04: ["Fortune oil", "Chat. You agreed to pay transport."], case05: ["Surf Excel", "Chat. One item isn't in the shop's list."]};
+const ORDER = ["case04", "case03h", "case01", "case02", "case05"];
+const UNIT = {case01: "boxes", case02: "cartons", case03h: "bags", case04: "tins", case05: "boxes"};
+const NAME = {supplier_gstin: "Your GSTIN matches", voice_rate: "Rate in the voice note", deal_rate: "Agreed rate", qty_billed_vs_received: "Quantity", rate_billed_vs_agreed: "Rate",
+  credit_days: "Credit days", freight: "Freight", history_rate: "Last rate", new_item: "New item"};
+const D = {}; let M, C, st = {}, tried = new Set(), held = 0, past = 0;
+
+const cur = () => M.cases.find(c => c.id === st.id);
+const strs = () => D[st.id].strings;
+
+async function load(id){
+  if(!D[id]){ const r = await fetch(`data/${id}.json`); if(!r.ok) throw new Error("data"); D[id] = await r.json(); }
+}
+async function open(id){
+  try{ await load(id); }catch(e){ $("#verdict").innerHTML = `<p>The bill didn't load. <button class="btn" onclick="location.reload()">Try again</button></p>`; return; }
+  const c = M.cases.find(x => x.id === id), l = c.bill.lines[0];
+  st = {id, rate: l.rate, qty: l.qty, fr: c.bill.freight, ans: {}, o: {rate: l.rate, qty: l.qty, fr: c.bill.freight}};
+  document.querySelectorAll("#bills button").forEach(b => b.setAttribute("aria-selected", b.dataset.id === id));
+  papers(c); bill(c); below(c); draw(true);
+}
+
+function papers(c){
+  const a = $("#aud"); a.pause(); a.removeAttribute("src");
+  const d = c.deal[0];
+  let h = "";
+  if(c.audio){
+    h += `<button class="play" id="play"><i aria-hidden="true"></i><span style="flex:1"><b>Play the voice note</b><small>Hinglish, as sent on WhatsApp</small><span class="bar" style="display:block"><b id="pos"></b></span></span></button>`;
+    const heard = c.heard_roman && !/[ऀ-ॿ]/.test(c.heard_roman) ? c.heard_roman : c.heard;
+    h += `<p class="note" style="margin-top:12px">What the speech model heard</p><p class="said" style="margin-top:2px" ${/[ऀ-ॿ]/.test(heard) ? 'lang="hi"' : ""}>${mark(heard, d.evidence)}</p>`;
+  } else h += `<div class="chat">${mark(c.heard, d.evidence)}</div>`;
+  const rate = d.rate ? rs(d.rate) : d.rate_basis === "same_as_last_time" ? "same as last time" : "to be told later";
+  h += `<dl class="read"><dt>Billkul read</dt><dd>${d.qty} ${esc(UNIT[c.id])} at ${rate}</dd><dt>Transport</dt><dd>${c.freight_by === "supplier" ? "you pay" : "not mentioned"}</dd></dl>`;
+  $("#deal").innerHTML = h;
+  if(c.audio){
+    a.src = c.audio; const p = $("#play");
+    p.onclick = () => a.paused ? a.play() : a.pause();
+    a.onplay = () => p.classList.add("on"); a.onpause = a.onended = () => p.classList.remove("on");
+    a.ontimeupdate = () => { const b = $("#pos"); if(b) b.style.width = (a.currentTime / (a.duration || 1) * 100) + "%"; };
+  }
+  const im = $("#challan"); im.src = c.challan; im.style.objectPosition = c.id === "case03h" ? "50% 31%" : "50% 40%"; im.alt = "Delivery slip: " + c.received.map(x => x.evidence).join("; ");
+  $("#received").innerHTML = `<dt>Billkul read</dt><dd>${c.received.map(x => `${x.qty} ${esc(x.unit || "")} ${esc(x.item_text)}`).join("<br>")}</dd>`;
+}
+function mark(text, ev){
+  text = String(text || ""); const i = ev ? text.indexOf(ev) : -1;
+  return i < 0 ? esc(text) : esc(text.slice(0, i)) + "<mark>" + esc(ev) + "</mark>" + esc(text.slice(i + ev.length));
+}
+
+function bill(c){
+  const l = c.bill.lines[0], x = c.axes;
+  $("#bhead").innerHTML = `<div><b>${esc(c.supplier)}</b>GSTIN ${esc(c.gstin)}</div><div>Tax invoice<br>${esc(c.invoice_no)}</div>`;
+  $("#item").textContent = l.desc;
+  const r = $("#rate"); r.min = x.rate[0]; r.max = x.rate[1]; r.step = x.rate[2]; r.value = st.rate;
+  $("#freight").innerHTML = x.freight.map(f => `<button data-f="${f}" aria-pressed="false">${f ? rs(f) : "None"}</button>`).join("");
+  $("#freight").querySelectorAll("button").forEach(b => b.onclick = () => set("fr", +b.dataset.f));
+}
+
+function set(k, v){
+  const x = cur().axes;
+  if(k === "rate") v = Math.min(x.rate[1], Math.max(x.rate[0], v));
+  if(k === "qty") v = Math.min(x.qty[1], Math.max(x.qty[0], v));
+  if(v === st[k]) return; st[k] = v; draw(true);
+}
+function totals(){
+  const c = cur(), L = c.bill.lines, first = st.rate * st.qty;
+  const taxable = first + L.slice(1).reduce((s, l) => s + l.amount, 0);
+  const tax = first * L[0].gst_rate / 100 + L.slice(1).reduce((s, l) => s + l.amount * l.gst_rate / 100, 0);
+  return {taxable, tax, total: taxable + tax + st.fr};
+}
+function walk(){ // follow the answers already given
+  let n = D[st.id].states[`${st.rate}|${st.qty}|${st.fr}`], used = [];
+  while(n.q){ const id = strs()[n.q.id], a = st.ans[id]; if(a == null || !(a in n.a)) break; used.push([n, a]); n = n.a[a]; }
+  return [n, used];
+}
+
+function draw(stampAnim){
+  const c = cur(), S = strs(), [n, used] = walk(), t = totals(), o = st.o;
+  // the bill
+  $("#rate").value = st.rate; $("#rval").textContent = rs(st.rate); $("#qval").textContent = st.qty;
+  $("#rval").classList.toggle("ed", st.rate !== o.rate); $("#qval").classList.toggle("ed", st.qty !== o.qty);
+  $("#rwas").textContent = st.rate !== o.rate ? `was ${rs(o.rate)}` : "per unit";
+  $("#qwas").textContent = st.qty !== o.qty ? `was ${o.qty}` : UNIT[c.id];
+  document.querySelectorAll(".step button").forEach(b => { const a = c.axes[b.dataset.k], v = st[b.dataset.k]; b.disabled = +b.dataset.d < 0 ? v <= a[0] : v >= a[1]; });
+  document.querySelectorAll("#freight button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.f === st.fr));
+  const extra = c.bill.lines.slice(1).map(l => `<tr><td>${esc(l.desc)}, ${l.qty} × ${rs(l.rate)}</td><td>${rs(l.amount, 2)}</td></tr>`).join("");
+  $("#sum").innerHTML = `<tr><td>${st.qty} × ${rs(st.rate)}</td><td>${rs(st.rate * st.qty, 2)}</td></tr>${extra}<tr><td>GST</td><td>${rs(t.tax, 2)}</td></tr>${st.fr ? `<tr><td>Freight</td><td>${rs(st.fr, 2)}</td></tr>` : ""}<tr><td>Total</td><td>${rs(t.total, 2)}</td></tr>`;
+
+  // the call
+  const asking = !!n.q, hold = n.w > 0, over = asking ? 0 : Math.max(0, t.total - n.f);
+  const kind = asking ? "ask" : hold ? "hold" : "pay";
+  let h = `<div class="stamp ${kind}${stampAnim ? " hit" : ""}">${kind.toUpperCase()}</div>`;
+  const given = used.map(([m, a]) => `${S[m.q.id].split(":")[0] === "new_item" ? "new item" : S[m.q.id].split(":")[0].replace("_", " ")}: ${/^\d/.test(a) ? "₹" + a : a}`).join(", ");
+  if(asking){
+    const supplier = n.q.who === "supplier", id = S[n.q.id];
+    h += `<div class="q"><small>${supplier ? "Billkul asks you on WhatsApp, in Hindi and English" : "Billkul asks the shop owner"}</small><p>${esc(pretty(S[n.q.t]))}</p><div class="opts">${n.q.o.map(x => `<button data-a="${esc(x)}">${/^\d/.test(x) ? "₹" + esc(x) : esc(cap(x))}</button>`).join("")}</div></div>`;
+    h += `<p class="note">${supplier ? "Your answer can only be one of these. A new number of your own would not be accepted." : n.q.typed ? "In the app the owner plays the voice note and types the rate." : "Answer for the owner, and watch what happens."}</p>`;
+  } else {
+    h += `<div class="money"><div><span>Pay now</span><b class="blue">${rs(n.p, 2)}</b></div><div><span>Hold back</span><b class="${hold ? "red" : ""}">${rs(n.w, 2)}</b></div></div>`;
+    h += `<p class="verdict">${over > 0.02 && hold ? `You asked for ${rs(over)} more than the deal allows. Billkul held back all of it.` : "This bill matches the deal and the delivery. It gets paid in full."}</p>`;
+  }
+  const bad = n.c.filter(x => !x[1]), good = n.c.filter(x => x[1]);
+  if(bad.length) h += `<ul class="why">${bad.map(x => `<li><span class="x" aria-label="Failed">✗</span><span>${esc(pretty(S[x[2]]))}</span><span class="red">${x[3] ? rs(x[3]) : ""}</span></li>`).join("")}</ul>`;
+  if(given) h += `<p class="ans">Answered: ${esc(given)}. <button id="clear">Change the answer</button></p>`;
+  if(!asking && n.dn) h += messages(c, n, used, S);
+  if(good.length) h += `<details><summary>${good.length} check${good.length > 1 ? "s" : ""} passed</summary><ul class="why" style="margin-top:0">${good.map(x => `<li><span class="ok" aria-label="Passed">✓</span><span>${esc(pretty(S[x[2]]))}</span><span></span></li>`).join("")}</ul></details>`;
+  $("#verdict").innerHTML = h;
+  $("#verdict").querySelectorAll("[data-a]").forEach(b => b.onclick = () => { st.ans[S[n.q.id]] = b.dataset.a; draw(true); });
+  const cl = $("#clear"); if(cl) cl.onclick = () => { st.ans = {}; draw(true); };
+  $("#m1").textContent = asking ? "Billkul has a question" : hold ? "Held back" : "Paid in full";
+  $("#m2").textContent = asking ? "Answer" : hold ? rs(n.w) : rs(n.p);
+  if(!asking && over > 0.02){
+    const key = [st.id, st.rate, st.qty, st.fr, JSON.stringify(st.ans)].join();
+    if(!tried.has(key)){ tried.add(key); held += n.w; past += Math.max(0, n.p - n.f - 0.02); $("#t1").textContent = tried.size; $("#t2").textContent = rs(Math.round(held)); $("#t3").textContent = rs(Math.round(past)); }
+  }
+}
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+function pretty(s){ return s.replace(/Rs (?=[\d,])/g, "₹").replace(/\s*->\s*/g, ", so ").replace(/so (\d+(?:\.\d+)?) short/, "$1 short").replace("so owner:", "the owner said"); }
+function messages(c, n, used, S){
+  const untouched = st.rate === st.o.rate && st.qty === st.o.qty && st.fr === st.o.fr;
+  const rec = untouched && c.reply.text_hi && c.reply.text_en === S[n.en];
+  const lines = n.dn.l.map(l => `${esc(l.item)}: ${rs(l.claim_total, 2)}`).join("<br>");
+  return `<details open><summary>What you receive</summary>${rec ? `<p class="msg" lang="hi">${esc(c.reply.text_hi)}</p><p class="msg">${esc(S[n.en])}</p>` : `<p class="msg">${esc(S[n.en])}</p><p class="note">The live app sends this in Hindi first. A second model translates it back, and every amount must keep its meaning.</p>`}</details>
+  <details><summary>Debit note for ${rs(n.dn.t, 2)}</summary><p>${lines}</p><p class="note">After the owner approves, this posts into TallyPrime.</p></details>`;
+}
+
+function below(c){
+  const T = c.trace, max = Math.max(1, ...T.map(x => x.ms || 0));
+  $("#trace").innerHTML = T.length ? T.map(x => `<tr><td>${esc(x.step)}</td><td><code>${esc(x.model)}</code></td><td><div class="lane"><b style="width:${Math.max(1, (x.ms || 0) / max * 100)}%"></b></div></td><td class="n">${((x.ms || 0) / 1000).toFixed(1)} s</td><td class="n">${Math.round(x.credits || 0)}</td></tr>`).join("")
+    : `<tr><td colspan="5">This bill's saved run used cached answers, so there are no timings. Open another bill to see them.</td></tr>`;
+  $("#match").innerHTML = c.match.map(m => { const [a, b] = m.candidates || []; const none = m.verdict === "no_match";
+    return `<tr><td>${esc(m.text)}</td><td>${none ? "<b>No match. Billkul asks.</b>" : esc(m.name)}</td><td class="n">${a ? Number(a.reranker).toFixed(2) : ""}</td><td class="soft">${b ? esc(b.name) : ""}</td><td class="n soft">${b ? Number(b.reranker).toFixed(2) : ""}</td></tr>`; }).join("");
+}
+
+(async () => {
+  M = await (await fetch("data/index.json")).json();
+  M.cases.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
+  $("#bills").innerHTML = M.cases.map(c => `<button role="tab" data-id="${c.id}" aria-selected="false"><b>${LABEL[c.id][0]}</b><span>${LABEL[c.id][1]}</span></button>`).join("");
+  document.querySelectorAll("#bills button").forEach(b => b.onclick = () => { history.replaceState(null, "", "#" + b.dataset.id); open(b.dataset.id); });
+  const n = x => Number(x).toLocaleString("en-IN"), gh = `https://github.com/Jrkrish/billkul/blob/${M.commit}/billkul/decide.py`;
+  $("#proof").textContent = `Every possible edit on this page was tested: ${n(M.settled)} outcomes, ${n(M.overcharging)} of them overcharging. Billkul overpaid none.`;
+  $("#real").innerHTML = `<li>All ${n(M.states)} bills you can make here were decided in advance by <a href="${gh}">decide.py</a>, unchanged, at commit <code>${M.commit.slice(0, 7)}</code>. It is ${M.decide_lines} lines of plain Python.</li>
+    <li>Every question was followed to every answer: ${n(M.settled)} settled outcomes. Each was compared with a fair price worked out separately. ${M.overpaid} overpaid, ${M.overheld} held back too much, beyond the shop's 50-paise rate tolerance.</li>
+    <li>The same check caught four deliberately broken versions of the code, so the zero means something.</li>
+    <li>The debit note and the English message also come from the project's code.</li>`;
+  $("#rate").oninput = e => set("rate", +e.target.value);
+  document.querySelectorAll(".step button").forEach(b => b.onclick = () => { const k = b.dataset.k, s = k === "rate" ? cur().axes.rate[2] : 1; set(k, st[k] + s * +b.dataset.d); });
+  $("#undo").onclick = () => { Object.assign(st, {rate: st.o.rate, qty: st.o.qty, fr: st.o.fr, ans: {}}); draw(true); };
+  $("#luck").onclick = () => { const x = cur().axes, R = []; for(let r = st.o.rate; r <= x.rate[1]; r += x.rate[2]) R.push(r);
+    const pick = a => a[Math.floor(Math.random() * a.length)]; let k = 0;
+    do{ st.rate = pick(R); st.qty = st.o.qty + pick([0, 0, 1, 2, 3].filter(d => st.o.qty + d <= x.qty[1])); st.fr = pick([0, 0, 250, 500, 1000]); k++; }while(k < 20 && st.rate === st.o.rate && st.qty === st.o.qty && st.fr === st.o.fr);
+    draw(true); };
+  $("#photo").onclick = () => { $("#dimg").src = cur().challan; $("#dimg").alt = $("#challan").alt; $("#dlg").showModal(); };
+  $("#dlg").onclick = () => $("#dlg").close();
+  const want = () => { const w = location.hash.slice(1); return M.cases.some(c => c.id === w) ? w : null; };
+  addEventListener("hashchange", () => { const w = want(); if(w && w !== st.id) open(w); });
+  open(want() || "case04");
+})();
+</script>
+</body>
+</html>
