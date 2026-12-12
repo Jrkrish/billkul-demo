@@ -178,13 +178,14 @@ dialog::backdrop{background:rgba(20,24,34,.75)}
 <body>
 <header class="top"><div class="wrap">
   <a class="brand" href="#">Billkul</a><span class="soft">Check before you pay.</span>
-  <nav><a href="https://youtu.be/2rp_FxOy6J0">Watch the 3-minute video</a><a href="https://github.com/Jrkrish/billkul">Code on GitHub</a></nav>
+  <nav><a href="#new">Since the submission</a><a href="https://youtu.be/2rp_FxOy6J0">Watch the 3-minute video</a><a href="https://github.com/Jrkrish/billkul">Code on GitHub</a></nav>
 </div></header>
 
 <div class="wrap">
   <div class="open">
     <h1>You're the supplier. Try to overcharge this shop.</h1>
     <p>The shop agreed the deal with you on WhatsApp, by voice note or chat. There is no purchase order. Now change the bill you send, and see if Billkul lets it through.</p>
+    <p class="note">Updated 12 Dec 2026: this page runs on the code shown in the mentoring round. <a href="#new">What changed since the submission</a>.</p>
   </div>
 
   <div class="bills" role="tablist" aria-label="Choose a deal" id="bills"></div>
@@ -251,6 +252,31 @@ dialog::backdrop{background:rgba(20,24,34,.75)}
         <li>This tests the rules, not the reading. Spoken prices are still the weakest part: <a href="https://github.com/Jrkrish/billkul#honest-limits">honest limits</a>.</li>
       </ul></div>
     </div>
+  </section>
+
+  <section class="more" id="new">
+    <h2>Since the submission</h2>
+    <p>Updated 12 Dec 2026. The game above now runs on the code shown in the mentoring round, commit <code>60affbd</code> on the <code>spoken-price</code> branch. It gives the same 11,858 outcomes as the submitted code, and every amount is the same. The one difference: after the owner answers a price, a note that lists the prices discussed is no longer shown.</p>
+    <h3 style="margin-top:26px">Two fixes, before and after</h3>
+    <p class="note">Both were found on 11 Dec by tests with photographed papers. Each has a test that failed first, and no earlier decision changed: 106 deals in six test sets, the 9 demo bills and the spoken-price bill.</p>
+    <div class="scroll"><table class="t" style="min-width:0"><thead><tr><th>A new photo of a printed slip says</th><th class="n">Read before</th><th class="n">Read now</th></tr></thead><tbody>
+      <tr><td>TATA SALT IODISED 1KG: 10 bags</td><td class="n">1</td><td class="n"><b>10</b></td></tr>
+      <tr><td>FORTUNE SOYABEAN OIL 15 LTR TIN: 10 tins</td><td class="n">15</td><td class="n"><b>10</b></td></tr>
+      <tr><td>SURF EXCEL EASY WASH 1KG: 12 cartons</td><td class="n">1</td><td class="n"><b>12</b></td></tr>
+      <tr><td>BESAN 500G: 20 packets</td><td class="n">500</td><td class="n"><b>20</b></td></tr>
+    </tbody></table></div>
+    <p class="note">The photo reader gives a printed table one cell per line, and a check meant to correct the model took the size in an item's name for the count. Before, Billkul wanted to hold ₹2,385 on the salt bill and ₹15,316.40 on the Surf bill for goods that had all arrived; now ₹0. Second fix: a till receipt that prints "CGST 9%" and "SGST 9%" had its GST rate read as 9%, so a claim got half its GST; it is now read as 18%.</p>
+    <h3 style="margin-top:26px">Built since, for a real shop</h3>
+    <p class="note">On the product branch, not yet public.</p>
+    <ul class="note" style="padding-left:20px;line-height:1.6;max-width:80ch">
+      <li>A shop starts empty and learns its suppliers and items from its own bills. Deals are read in nine Indian languages; messages to suppliers are written in six.</li>
+      <li>The owner approves on WhatsApp: each checked bill comes with buttons. A button works once, only from the owner's number, and only while the bill is as the message showed it. One word stops every message to suppliers.</li>
+      <li>A supplier can ask about their own bills, and agree to or dispute money held back, with one tap.</li>
+      <li>To pay: a UPI code with the name and amount filled in, a file in RazorpayX's bulk-payout format, and a record of what was paid. Billkul never moves money.</li>
+      <li>A bill that prints another bank account than the one saved for the supplier is asked about before approval.</li>
+      <li>Last test, on new made-up bills, each run once: 48 of 48 right on the screen, none wrong without a question, and 12 of 12 right through a stand-in for WhatsApp with photographed slips.</li>
+    </ul>
+    <p class="note">Not shown yet: a run on real WhatsApp, a real payment or payout file upload, and a real shop.</p>
   </section>
 </div>
 
